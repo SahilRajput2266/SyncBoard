@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SyncBoard — Real-Time Collaborative Multiplayer Whiteboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-dark">
+  <!-- Top Navigation & Room Status Bar -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+          <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+          <path d="M2 2l7.586 7.586"></path>
+          <circle cx="11" cy="11" r="2"></circle>
+        </svg>
+      </div>
+      <div class="brand-info">
+        <h1 class="brand-title">SyncBoard</h1>
+        <span class="live-pill"><span class="live-dot"></span> Live Mesh</span>
+      </div>
+    </div>
+
+    <!-- Active Room Badge & Invite -->
+    <div class="header-center">
+      <div class="room-pill">
+        <span class="room-label">ROOM:</span>
+        <span id="currentRoomDisplay" class="room-id">default-board</span>
+      </div>
+      <button id="btnShareRoom" class="btn-action btn-share" title="Copy Invite Link">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="18" cy="5" r="3"></circle>
+          <circle cx="6" cy="12" r="3"></circle>
+          <circle cx="18" cy="19" r="3"></circle>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+        </svg>
+        <span>Share Room</span>
+      </button>
+    </div>
+
+    <!-- Connected Collaborators & Utilities -->
+    <div class="header-right">
+      <div class="collaborators-group" id="collaboratorsList" title="Connected Users">
+        <!-- Dynamically injected user avatar circles -->
+      </div>
+      <button id="themeToggle" class="btn-icon" title="Toggle Theme (Dark / Light)">
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Interactive Floating Tool Dock -->
+  <nav class="tool-dock">
+    <!-- Drawing Mode Tools -->
+    <div class="tool-group">
+      <button class="tool-btn active" data-tool="pen" title="Freehand Brush (P)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+          <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+        </svg>
+      </button>
+      <button class="tool-btn" data-tool="eraser" title="Eraser (E)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M7 21L21 7l-5-5L2 16l5 5z"></path>
+          <path d="M7 21h14"></path>
+        </svg>
+      </button>
+      <button class="tool-btn" data-tool="line" title="Straight Line (L)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="5" y1="19" x2="19" y2="5"></line>
+        </svg>
+      </button>
+      <button class="tool-btn" data-tool="rectangle" title="Rectangle (R)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+        </svg>
+      </button>
+      <button class="tool-btn" data-tool="circle" title="Circle (C)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"></circle>
+        </svg>
+      </button>
+      <button class="tool-btn" data-tool="arrow" title="Vector Arrow (A)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="5" y1="19" x2="19" y2="5"></line>
+          <polyline points="10 5 19 5 19 14"></polyline>
+        </svg>
+      </button>
+      <button class="tool-btn" data-tool="text" title="Text Note (T)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="4 7 4 4 20 4 20 7"></polyline>
+          <line x1="9" y1="20" x2="15" y2="20"></line>
+          <line x1="12" y1="4" x2="12" y2="20"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <!-- Palette Colors -->
+    <div class="tool-group colors-group">
+      <button class="color-dot active" style="--c: #38BDF8;" data-color="#38BDF8" title="Neon Cyan"></button>
+      <button class="color-dot" style="--c: #818CF8;" data-color="#818CF8" title="Indigo"></button>
+      <button class="color-dot" style="--c: #34D399;" data-color="#34D399" title="Emerald"></button>
+      <button class="color-dot" style="--c: #F472B6;" data-color="#F472B6" title="Pink"></button>
+      <button class="color-dot" style="--c: #FBBF24;" data-color="#FBBF24" title="Amber"></button>
+      <button class="color-dot" style="--c: #F8FAFC;" data-color="#F8FAFC" title="Pure White"></button>
+      <button class="color-dot" style="--c: #0F172A;" data-color="#0F172A" title="Charcoal Black"></button>
+      <div class="custom-color-wrapper" title="Custom Color">
+        <input type="color" id="customColorPicker" value="#38BDF8" />
+      </div>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <!-- Stroke Thickness -->
+    <div class="tool-group stroke-group">
+      <button class="stroke-btn active" data-size="3" title="Thin (3px)">
+        <span class="stroke-preview" style="width: 3px; height: 3px;"></span>
+      </button>
+      <button class="stroke-btn" data-size="6" title="Medium (6px)">
+        <span class="stroke-preview" style="width: 6px; height: 6px;"></span>
+      </button>
+      <button class="stroke-btn" data-size="12" title="Bold (12px)">
+        <span class="stroke-preview" style="width: 10px; height: 10px;"></span>
+      </button>
+    </div>
+
+    <div class="dock-divider"></div>
+
+    <!-- History Actions & Export -->
+    <div class="tool-group">
+      <button id="btnUndo" class="tool-btn" title="Undo (Ctrl+Z)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="1 4 1 10 7 10"></polyline>
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+        </svg>
+      </button>
+      <button id="btnClear" class="tool-btn btn-danger" title="Clear Canvas">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+      </button>
+      <button id="btnExport" class="tool-btn" title="Export as High-Res PNG">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Canvas Container with Double-Buffering & Multi-Layer Setup -->
+  <main class="canvas-viewport" id="viewport">
+    <canvas id="paintCanvas"></canvas>
+    <!-- Overlay for smooth remote peer cursors -->
+    <div id="cursorOverlay" class="cursor-overlay"></div>
+  </main>
+
+  <!-- Bottom Left View Stats & Shortcuts Tip -->
+  <footer class="app-footer">
+    <div class="footer-tip">
+      <span class="kbd">P</span> Pen &bull; <span class="kbd">E</span> Eraser &bull; <span class="kbd">R</span> Rect &bull; <span class="kbd">Ctrl+Z</span> Undo
+    </div>
+    <div class="footer-metrics">
+      <span id="canvasObjectCount">0 Elements</span>
+      <span class="dot-separator">&bull;</span>
+      <span id="fpsCounter">60 FPS</span>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Socket.io client script -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

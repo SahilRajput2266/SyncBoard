@@ -1,0 +1,28 @@
+{
+  "name": "syncboard",
+  "version": "1.0.0",
+  "description": "High-velocity real-time collaborative whiteboard with live multiplayer cursors, smooth vector drawing, and WebSocket room synchronization.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "whiteboard",
+    "real-time",
+    "collaboration",
+    "websockets",
+    "socket.io",
+    "multiplayer",
+    "canvas",
+    "drawing-tool"
+  ],
+  "author": "Sahil Chauhan (Sahil Rajput) <sahilrajput6244@gmail.com>",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
